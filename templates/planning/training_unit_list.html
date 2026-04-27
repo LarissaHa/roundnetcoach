@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Trainingseinheiten{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="actions" style="justify-content: space-between;">
+        <div>
+            <h1>Trainingseinheiten</h1>
+            <p class="small">Alle Einheiten im Überblick.</p>
+        </div>
+        <a class="button" href="{% url 'training-unit-create' %}">Neue Einheit</a>
+    </div>
+    <form method="get" class="form-row three" style="margin-top: 1rem;">
+        <div>
+            <label>Status</label>
+            <select name="status">
+                <option value="">Alle</option>
+                {% for value, label in statuses %}
+                    <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label>Gruppe</label>
+            <select name="group">
+                <option value="">Alle</option>
+                {% for group in groups %}
+                    <option value="{{ group.pk }}" {% if request.GET.group == group.pk|stringformat:'s' %}selected{% endif %}>{{ group.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div style="display:flex; align-items:end;"><button type="submit">Filtern</button></div>
+    </form>
+</div>
+<div class="table-wrap card" style="margin-top: 1rem;">
+    <table>
+        <thead>
+            <tr>
+                <th>Datum</th>
+                <th>Zeit</th>
+                <th>Gruppe</th>
+                <th>Ort</th>
+                <th>Coaches</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for unit in training_units %}
+            <tr>
+                <td><a href="{% url 'training-unit-detail' unit.pk %}">{{ unit.date|date:'d.m.Y' }}</a></td>
+                <td>{{ unit.start_time }}–{{ unit.end_time }}</td>
+                <td>{{ unit.group.name }}</td>
+                <td>{{ unit.location }}</td>
+                <td>{{ unit.coach_names }}</td>
+                <td>{{ unit.get_status_display }}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="6">Keine Einheiten gefunden.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

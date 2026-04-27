@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Kalender{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="actions" style="justify-content: space-between;">
+        <div>
+            <h1>Kalender · {{ month_name }} {{ year }}</h1>
+            <p class="small">Monatsansicht der Trainingseinheiten.</p>
+        </div>
+        <div class="actions">
+            <a class="button secondary" href="?month={{ prev_month }}&year={{ prev_year }}{% if request.GET.group %}&group={{ request.GET.group }}{% endif %}">← Vormonat</a>
+            <a class="button secondary" href="?month={{ next_month }}&year={{ next_year }}{% if request.GET.group %}&group={{ request.GET.group }}{% endif %}">Nächster Monat →</a>
+        </div>
+    </div>
+    <form method="get" class="form-row three" style="margin-top: 1rem;">
+        <input type="hidden" name="month" value="{{ month }}">
+        <input type="hidden" name="year" value="{{ year }}">
+        <div><label>{{ filter_form.group.label }}</label>{{ filter_form.group }}</div>
+        <div style="display:flex; align-items:end;"><button type="submit">Filtern</button></div>
+    </form>
+</div>
+{% for week in calendar_rows %}
+    <div class="calendar" style="margin-top: 1rem;">
+        {% for day in week %}
+            <div class="calendar-day {% if not day.is_current_month %}other-month{% endif %}">
+                <strong>{{ day.date|date:'D d.m.' }}</strong>
+                <div style="margin-top: .5rem; display:grid; gap:.5rem;">
+                    {% for unit in day.units %}
+                        <a href="{% url 'training-unit-detail' unit.pk %}" class="card" style="padding:.6rem; display:block;">
+                            <strong>{{ unit.start_time }} {{ unit.group.name }}</strong><br>
+                            <span class="small">{{ unit.location }} · {{ unit.get_status_display }}</span>
+                        </a>
+                    {% empty %}
+                        <span class="small">–</span>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endfor %}
+{% endblock %}

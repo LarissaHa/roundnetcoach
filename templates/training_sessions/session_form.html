@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}{% if object %}Session bearbeiten{% else %}Neue Session{% endif %}{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>{% if object %}Session bearbeiten{% else %}Neue Session{% endif %}</h1>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-row">
+            <div><label>{{ form.title.label }}</label>{{ form.title }}</div>
+        </div>
+        <div class="form-row two">
+            <div><label>{{ form.goal.label }}</label>{{ form.goal }}</div>
+            <div><label>{{ form.notes.label }}</label>{{ form.notes }}</div>
+        </div>
+        {% if object %}
+        <div class="form-row">
+            <div><label>{{ form.archived.label }}</label>{{ form.archived }}</div>
+        </div>
+        {% endif %}
+        <button type="submit">Speichern</button>
+    </form>
+</div>
+{% endblock %}

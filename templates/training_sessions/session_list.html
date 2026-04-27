@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Sessions{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="actions" style="justify-content: space-between;">
+        <div>
+            <h1>Sessions</h1>
+            <p class="small">Trainingspläne aus Übungen und freien Programmpunkten.</p>
+        </div>
+        <a class="button" href="{% url 'session-create' %}">Neue Session</a>
+    </div>
+    <form method="get" style="margin-top: 1rem;" class="form-row three">
+        <div>
+            <label>Suche</label>
+            <input type="text" name="q" value="{{ request.GET.q }}">
+        </div>
+        <div style="display:flex; align-items:end; gap:.75rem;">
+            <label><input type="checkbox" name="show_archived" value="1" {% if request.GET.show_archived %}checked{% endif %}> Archivierte anzeigen</label>
+        </div>
+        <div style="display:flex; align-items:end;">
+            <button type="submit">Filtern</button>
+        </div>
+    </form>
+</div>
+<div class="grid grid-2" style="margin-top: 1rem;">
+    {% for session in sessions %}
+        <div class="card">
+            <div class="actions" style="justify-content: space-between;">
+                <h2 style="margin:0;"><a href="{% url 'session-detail' session.pk %}">{{ session.title }}</a></h2>
+                {% if session.archived %}<span class="badge warning">archiviert</span>{% endif %}
+            </div>
+            <p>{{ session.goal|truncatechars:180|default:'Keine Zielbeschreibung.' }}</p>
+            <p class="small">{{ session.items.count }} Bausteine · {{ session.total_duration }} Minuten</p>
+        </div>
+    {% empty %}
+        <div class="card">Keine Sessions gefunden.</div>
+    {% endfor %}
+</div>
+{% endblock %}

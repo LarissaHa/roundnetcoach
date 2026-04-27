@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Trainingsserie{% endblock %}
+{% block content %}
+<div class="actions" style="margin-bottom: 1rem;">
+    <a class="button secondary" href="{% url 'training-series-list' %}">Zur Übersicht</a>
+    {% if request.user.is_admin or request.user == series.created_by %}
+        <a class="button" href="{% url 'training-series-update' series.pk %}">Bearbeiten</a>
+        <form method="post" action="{% url 'training-series-generate' series.pk %}" class="inline-form">
+            {% csrf_token %}
+            <button type="submit" class="secondary">Fehlende Einheiten generieren</button>
+        </form>
+    {% endif %}
+</div>
+<div class="grid grid-2">
+    <div class="card">
+        <h1>{{ series.title }}</h1>
+        <p>{{ series.group.name }} · {{ series.location }}</p>
+        <p class="small">{{ series.start_date|date:'d.m.Y' }} bis {{ series.end_date|date:'d.m.Y' }}</p>
+        <p><strong>Wochentage:</strong> {{ series.weekday_labels|join:', ' }}</p>
+        <p><strong>Zeit:</strong> {{ series.start_time }}–{{ series.end_time }}</p>
+        <p><strong>Standard-Session:</strong> {{ series.default_session|default:'–' }}</p>
+        <p><strong>Standard-Coaches:</strong> {% for coach in series.default_coaches.all %}{{ coach }}{% if not forloop.last %}, {% endif %}{% empty %}–{% endfor %}</p>
+        <h3>Notizen</h3>
+        <p>{{ series.notes|linebreaksbr|default:'–' }}</p>
+    </div>
+    <div class="card">
+        <h2>Erzeugte Einheiten</h2>
+        <ul>
+            {% for unit in generated_units %}
+                <li><a href="{% url 'training-unit-detail' unit.pk %}">{{ unit.date|date:'d.m.Y' }}</a> · {{ unit.start_time }}–{{ unit.end_time }} · {{ unit.get_status_display }}</li>
+            {% empty %}
+                <li>Noch keine Einheiten erzeugt.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

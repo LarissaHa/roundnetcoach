@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Login | Roundnet Coaching{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 460px; margin: 3rem auto;">
+    <h1>Login</h1>
+    <p class="small">Interne Plattform für das Coaching-Team.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Einloggen</button>
+    </form>
+</div>
+{% endblock %}

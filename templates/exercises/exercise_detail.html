@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}{{ exercise.title }}{% endblock %}
+{% block content %}
+<div class="actions" style="margin-bottom: 1rem;">
+    <a class="button secondary" href="{% url 'exercise-list' %}">Zur Übersicht</a>
+    <a class="button" href="{% url 'exercise-update' exercise.pk %}">Bearbeiten</a>
+    <form method="post" action="{% url 'exercise-archive-toggle' exercise.pk %}" class="inline-form">
+        {% csrf_token %}
+        <button type="submit" class="secondary">{% if exercise.archived %}Wieder aktivieren{% else %}Archivieren{% endif %}</button>
+    </form>
+</div>
+<div class="grid grid-2">
+    <div class="card">
+        <h1>{{ exercise.title }}</h1>
+        <p class="small">{{ exercise.get_category_display }} · {{ exercise.focus_theme }} · Schwierigkeit {{ exercise.difficulty }}</p>
+        <div class="tags" style="margin-bottom: 1rem;">
+            <span class="badge">{{ exercise.duration_minutes }} min</span>
+            <span class="badge">{{ exercise.get_player_count_display }}</span>
+            {% for tag in exercise.tags.all %}<span class="badge">{{ tag.name }}</span>{% endfor %}
+        </div>
+        <h3>Material</h3>
+        <p>{{ exercise.material|linebreaksbr|default:'–' }}</p>
+        <h3>Aufbau</h3>
+        <p>{{ exercise.setup|linebreaksbr|default:'–' }}</p>
+        <h3>Kurzbeschreibung</h3>
+        <p>{{ exercise.short_description|linebreaksbr|default:'–' }}</p>
+        <h3>Ablauf</h3>
+        <p>{{ exercise.procedure|linebreaksbr|default:'–' }}</p>
+        <h3>Notizen</h3>
+        <p>{{ exercise.notes|linebreaksbr|default:'–' }}</p>
+        <p class="small">Quelle: {{ exercise.source|default:'–' }}{% if exercise.video_url %} · <a href="{{ exercise.video_url }}" target="_blank" rel="noopener noreferrer">Video/Link</a>{% endif %}</p>
+    </div>
+    <div class="grid">
+        {% if exercise.image %}
+            <div class="card">
+                <h2>Bild</h2>
+                <img class="image-preview" src="{% url 'protected-media' exercise.image.name %}" alt="{{ exercise.title }}">
+            </div>
+        {% endif %}
+        <div class="card">
+            <h2>Metadaten</h2>
+            <p><strong>Angelegt von:</strong> {{ exercise.created_by|default:'–' }}</p>
+            <p><strong>Zuletzt geändert von:</strong> {{ exercise.updated_by|default:'–' }}</p>
+            <p><strong>Zuletzt geändert:</strong> {{ exercise.updated_at|date:'d.m.Y H:i' }}</p>
+        </div>
+        <div class="card">
+            <h2>Änderungsverlauf</h2>
+            {% for log in exercise.change_logs.all %}
+                <div style="padding: .75rem 0; border-bottom: 1px solid #dbe1ea;">
+                    <strong>{{ log.changed_at|date:'d.m.Y H:i' }}</strong> · {{ log.changed_by|default:'unbekannt' }}
+                    <ul>
+                        {% for field_name, diff in log.changes.items %}
+                            <li><strong>{{ field_name }}</strong>: „{{ diff.before|default:'–' }}“ → „{{ diff.after|default:'–' }}“</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% empty %}
+                <p>Noch keine Änderungen protokolliert.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

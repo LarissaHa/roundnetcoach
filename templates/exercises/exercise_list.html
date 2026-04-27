@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Übungen{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="actions" style="justify-content: space-between;">
+        <div>
+            <h1>Übungen</h1>
+            <p class="small">Suche und Filter für euren Übungskatalog.</p>
+        </div>
+        <a class="button" href="{% url 'exercise-create' %}">Neue Übung</a>
+    </div>
+    <form method="get" style="margin-top: 1rem;">
+        <div class="form-row four">
+            {% for field in filter_form %}
+                <div>
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                </div>
+            {% endfor %}
+        </div>
+        <button type="submit">Filtern</button>
+    </form>
+</div>
+
+<div class="grid grid-2" style="margin-top: 1rem;">
+    {% for exercise in exercises %}
+        <article class="card">
+            <div class="actions" style="justify-content: space-between;">
+                <h2 style="margin: 0;"><a href="{% url 'exercise-detail' exercise.pk %}">{{ exercise.title }}</a></h2>
+                {% if exercise.archived %}<span class="badge warning">archiviert</span>{% endif %}
+            </div>
+            <p>{{ exercise.short_description|default:exercise.procedure|truncatechars:160 }}</p>
+            <div class="tags">
+                <span class="badge">{{ exercise.get_category_display }}</span>
+                <span class="badge">Thema: {{ exercise.focus_theme }}</span>
+                <span class="badge">Stufe {{ exercise.difficulty }}</span>
+                <span class="badge">{{ exercise.duration_minutes }} min</span>
+                <span class="badge">{{ exercise.get_player_count_display }}</span>
+                {% for tag in exercise.tags.all %}<span class="badge">{{ tag.name }}</span>{% endfor %}
+            </div>
+        </article>
+    {% empty %}
+        <div class="card">Keine Übungen gefunden.</div>
+    {% endfor %}
+</div>
+{% endblock %}

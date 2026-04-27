@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Saison-Auswertung{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Saison-Auswertung</h1>
+    <p class="small">Abrechnungsübersicht: wie viele durchgeführte Einheiten hat jede Person gecoacht.</p>
+    <form method="get" class="form-row three">
+        <div><label>{{ filter_form.season.label }}</label>{{ filter_form.season }}</div>
+        <div><label>{{ filter_form.group.label }}</label>{{ filter_form.group }}</div>
+        <div style="display:flex; align-items:end;"><button type="submit">Auswerten</button></div>
+    </form>
+</div>
+<div class="grid grid-2" style="margin-top: 1rem;">
+    <div class="card">
+        <h2>Coach-Zählung{% if selected_season %} · {{ selected_season.name }}{% endif %}</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Coach</th><th>Durchgeführte Einheiten</th></tr></thead>
+                <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td>{{ row.coaches__first_name }} {{ row.coaches__last_name|default:row.coaches__username }}</td>
+                        <td>{{ row.total_units }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="2">Keine Daten vorhanden.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card">
+        <h2>Letzte durchgeführte Einheiten</h2>
+        <ul>
+            {% for unit in completed_units %}
+                <li><a href="{% url 'training-unit-detail' unit.pk %}">{{ unit.date|date:'d.m.Y' }}</a> · {{ unit.group.name }} · {{ unit.coach_names }}</li>
+            {% empty %}
+                <li>Keine durchgeführten Einheiten.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

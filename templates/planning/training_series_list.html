@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Trainingsserien{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="actions" style="justify-content: space-between;">
+        <div>
+            <h1>Trainingsserien</h1>
+            <p class="small">Wiederkehrende Termine, aus denen automatisch Einheiten erzeugt werden.</p>
+        </div>
+        <a class="button" href="{% url 'training-series-create' %}">Neue Serie</a>
+    </div>
+</div>
+<div class="grid grid-2" style="margin-top: 1rem;">
+    {% for series in training_series %}
+        <div class="card">
+            <h2><a href="{% url 'training-series-detail' series.pk %}">{{ series.title }}</a></h2>
+            <p>{{ series.group.name }} · {{ series.location }}</p>
+            <p class="small">{{ series.start_date|date:'d.m.Y' }} bis {{ series.end_date|date:'d.m.Y' }}</p>
+            <p class="small">Standard-Coaches: {% for coach in series.default_coaches.all %}{{ coach }}{% if not forloop.last %}, {% endif %}{% empty %}–{% endfor %}</p>
+        </div>
+    {% empty %}
+        <div class="card">Noch keine Serien angelegt.</div>
+    {% endfor %}
+</div>
+{% endblock %}

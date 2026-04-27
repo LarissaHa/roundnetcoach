@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}{% if object %}Übung bearbeiten{% else %}Neue Übung{% endif %}{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>{% if object %}Übung bearbeiten{% else %}Neue Übung{% endif %}</h1>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-row two">
+            <div><label>{{ form.title.label }}</label>{{ form.title }}</div>
+            <div><label>{{ form.category.label }}</label>{{ form.category }}</div>
+        </div>
+        <div class="form-row four">
+            <div><label>{{ form.focus_theme.label }}</label>{{ form.focus_theme }}</div>
+            <div><label>{{ form.difficulty.label }}</label>{{ form.difficulty }}</div>
+            <div><label>{{ form.player_count.label }}</label>{{ form.player_count }}</div>
+            <div><label>{{ form.duration_minutes.label }}</label>{{ form.duration_minutes }}</div>
+        </div>
+        <div class="form-row two">
+            <div><label>{{ form.material.label }}</label>{{ form.material }}</div>
+            <div><label>{{ form.setup.label }}</label>{{ form.setup }}</div>
+        </div>
+        <div class="form-row two">
+            <div><label>{{ form.short_description.label }}</label>{{ form.short_description }}</div>
+            <div><label>{{ form.procedure.label }}</label>{{ form.procedure }}</div>
+        </div>
+        <div class="form-row two">
+            <div><label>{{ form.source.label }}</label>{{ form.source }}</div>
+            <div><label>{{ form.video_url.label }}</label>{{ form.video_url }}</div>
+        </div>
+        <div class="form-row two">
+            <div>
+                <label>{{ form.tags_text.label }}</label>{{ form.tags_text }}
+                <span class="helptext">{{ form.tags_text.help_text }}</span>
+            </div>
+            <div><label>{{ form.image.label }}</label>{{ form.image }}</div>
+        </div>
+        <div class="form-row">
+            <div><label>{{ form.notes.label }}</label>{{ form.notes }}</div>
+        </div>
+        <button type="submit">Speichern</button>
+    </form>
+</div>
+{% endblock %}

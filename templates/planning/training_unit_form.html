@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}{% if object %}Trainingseinheit bearbeiten{% else %}Neue Trainingseinheit{% endif %}{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>{% if object %}Trainingseinheit bearbeiten{% else %}Neue Trainingseinheit{% endif %}</h1>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-row two">
+            <div><label>{{ form.title.label }}</label>{{ form.title }}</div>
+            <div><label>{{ form.group.label }}</label>{{ form.group }}</div>
+        </div>
+        <div class="form-row four">
+            <div><label>{{ form.date.label }}</label>{{ form.date }}</div>
+            <div><label>{{ form.start_time.label }}</label>{{ form.start_time }}</div>
+            <div><label>{{ form.end_time.label }}</label>{{ form.end_time }}</div>
+            <div><label>{{ form.participant_count.label }}</label>{{ form.participant_count }}</div>
+        </div>
+        <div class="form-row two">
+            <div><label>{{ form.location.label }}</label>{{ form.location }}</div>
+            <div><label>{{ form.session.label }}</label>{{ form.session }}</div>
+        </div>
+        <div class="form-row two">
+            <div><label>{{ form.status.label }}</label>{{ form.status }}</div>
+            <div><label>{{ form.notes.label }}</label>{{ form.notes }}</div>
+        </div>
+        <div class="form-row">
+            <div><label>{{ form.coaches.label }}</label>{{ form.coaches }}</div>
+        </div>
+        <button type="submit">Speichern</button>
+    </form>
+</div>
+{% endblock %}

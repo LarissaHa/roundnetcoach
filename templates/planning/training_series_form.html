@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}{% if object %}Trainingsserie bearbeiten{% else %}Neue Trainingsserie{% endif %}{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>{% if object %}Trainingsserie bearbeiten{% else %}Neue Trainingsserie{% endif %}</h1>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-row two">
+            <div><label>{{ form.title.label }}</label>{{ form.title }}</div>
+            <div><label>{{ form.group.label }}</label>{{ form.group }}</div>
+        </div>
+        <div class="form-row two">
+            <div><label>{{ form.start_date.label }}</label>{{ form.start_date }}</div>
+            <div><label>{{ form.end_date.label }}</label>{{ form.end_date }}</div>
+        </div>
+        <div class="form-row two">
+            <div><label>{{ form.start_time.label }}</label>{{ form.start_time }}</div>
+            <div><label>{{ form.end_time.label }}</label>{{ form.end_time }}</div>
+        </div>
+        <div class="form-row two">
+            <div><label>{{ form.location.label }}</label>{{ form.location }}</div>
+            <div><label>{{ form.default_participant_count.label }}</label>{{ form.default_participant_count }}</div>
+        </div>
+        <div class="form-row two">
+            <div><label>{{ form.default_session.label }}</label>{{ form.default_session }}</div>
+            <div><label>{{ form.notes.label }}</label>{{ form.notes }}</div>
+        </div>
+        <div class="form-row two">
+            <div><label>{{ form.weekdays.label }}</label>{{ form.weekdays }}</div>
+            <div><label>{{ form.default_coaches.label }}</label>{{ form.default_coaches }}</div>
+        </div>
+        <button type="submit">Speichern und Einheiten erzeugen</button>
+    </form>
+</div>
+{% endblock %}

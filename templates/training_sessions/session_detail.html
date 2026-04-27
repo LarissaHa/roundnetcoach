@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}{{ session.title }}{% endblock %}
+{% block content %}
+<div class="actions" style="margin-bottom: 1rem;">
+    <a class="button secondary" href="{% url 'session-list' %}">Zur Übersicht</a>
+    <a class="button" href="{% url 'session-update' session.pk %}">Sessiondaten bearbeiten</a>
+    <form method="post" action="{% url 'session-archive-toggle' session.pk %}" class="inline-form">
+        {% csrf_token %}
+        <button type="submit" class="secondary">{% if session.archived %}Wieder aktivieren{% else %}Archivieren{% endif %}</button>
+    </form>
+</div>
+<div class="grid grid-2">
+    <div class="card">
+        <h1>{{ session.title }}</h1>
+        <p>{{ session.goal|linebreaksbr|default:'Keine Zielbeschreibung hinterlegt.' }}</p>
+        <p class="small">{{ session.items.count }} Bausteine · {{ session.total_duration }} Minuten gesamt</p>
+        <h2>Session-Bausteine</h2>
+        {% for item in session.items.all %}
+            <article class="card" style="margin-bottom: .75rem;">
+                <div class="actions" style="justify-content: space-between;">
+                    <div>
+                        <strong>{{ item.order }}. {{ item.display_title }}</strong><br>
+                        <span class="small">{{ item.get_item_type_display }} · {{ item.planned_duration_minutes }} Minuten</span>
+                    </div>
+                    <div class="actions">
+                        <form method="post" action="{% url 'session-item-move' item.pk 'up' %}" class="inline-form">{% csrf_token %}<button type="submit" class="secondary">↑</button></form>
+                        <form method="post" action="{% url 'session-item-move' item.pk 'down' %}" class="inline-form">{% csrf_token %}<button type="submit" class="secondary">↓</button></form>
+                        <a class="button secondary" href="{% url 'session-item-update' item.pk %}">Bearbeiten</a>
+                        <form method="post" action="{% url 'session-item-delete' item.pk %}" class="inline-form">{% csrf_token %}<button type="submit" class="danger">Entfernen</button></form>
+                    </div>
+                </div>
+                {% if item.item_type == 'exercise' and item.exercise %}
+                    <p>{{ item.exercise.short_description|truncatechars:160 }}</p>
+                {% else %}
+                    <p>{{ item.description|linebreaksbr|default:'–' }}</p>
+                {% endif %}
+                {% if item.notes %}<p class="small">Notiz: {{ item.notes }}</p>{% endif %}
+            </article>
+        {% empty %}
+            <p>Noch keine Bausteine in dieser Session.</p>
+        {% endfor %}
+    </div>
+    <div class="grid">
+        <div class="card">
+            <h2>Übungen hinzufügen</h2>
+            <form method="get" class="form-row three">
+                <div><label>Suche</label><input type="text" name="exercise_q" value="{{ request.GET.exercise_q }}"></div>
+                <div><label>Thema</label><input type="text" name="focus_theme" value="{{ request.GET.focus_theme }}"></div>
+                <div><label>Tag</label><input type="text" name="tag" value="{{ request.GET.tag }}"></div>
+            </form>
+            {% for exercise in available_exercises %}
+                <div style="padding: .75rem 0; border-bottom: 1px solid #dbe1ea;">
+                    <strong>{{ exercise.title }}</strong><br>
+                    <span class="small">{{ exercise.focus_theme }} · {{ exercise.duration_minutes }} min · Stufe {{ exercise.difficulty }}</span>
+                    <form method="post" action="{% url 'session-add-exercise' session.pk exercise.pk %}" style="margin-top: .5rem;">
+                        {% csrf_token %}
+                        <button type="submit">Zur Session hinzufügen</button>
+                    </form>
+                </div>
+            {% empty %}
+                <p>Keine passenden Übungen gefunden.</p>
+            {% endfor %}
+        </div>
+        <div class="card">
+            <h2>Freien Programmpunkt hinzufügen</h2>
+            <form method="post" action="{% url 'session-add-free-block' session.pk %}">
+                {% csrf_token %}
+                {{ free_block_form.as_p }}
+                <button type="submit">Programmpunkt speichern</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

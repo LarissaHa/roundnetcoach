@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="card">
+        <h1>Dashboard</h1>
+        {% if current_season %}
+            <p>Aktuelle Saison: <strong>{{ current_season.name }}</strong></p>
+        {% else %}
+            <p>Es ist aktuell keine Saison aktiv. Lege im Admin eine Saison an.</p>
+        {% endif %}
+        <div class="actions">
+            <a class="button" href="{% url 'exercise-create' %}">Neue Übung</a>
+            <a class="button secondary" href="{% url 'session-create' %}">Neue Session</a>
+            <a class="button secondary" href="{% url 'training-unit-create' %}">Neue Einheit</a>
+        </div>
+    </div>
+    <div class="card">
+        <h2>Meine Zahlen</h2>
+        <p><strong>{{ my_completed_units }}</strong> durchgeführte Einheiten</p>
+        <p class="small">Gezählt werden Einheiten mit Status „durchgeführt“.</p>
+    </div>
+</section>
+
+<section class="grid grid-4" style="margin-top: 1rem;">
+    <div class="metric"><strong>{{ exercise_count }}</strong><br><span class="small">aktive Übungen</span></div>
+    <div class="metric"><strong>{{ session_count }}</strong><br><span class="small">aktive Sessions</span></div>
+    <div class="metric"><strong>{{ planned_units_count }}</strong><br><span class="small">geplante Einheiten</span></div>
+    <div class="metric"><strong>{{ my_completed_units }}</strong><br><span class="small">meine durchgeführten Einheiten</span></div>
+</section>
+
+<div class="grid grid-2" style="margin-top: 1rem;">
+    <div class="card">
+        <h2>Kommende Trainingseinheiten</h2>
+        <ul class="list-reset">
+            {% for unit in upcoming_units %}
+                <li style="padding: .75rem 0; border-bottom: 1px solid #dbe1ea;">
+                    <a href="{% url 'training-unit-detail' unit.pk %}"><strong>{{ unit.date|date:'D, d.m.Y' }}</strong> · {{ unit.start_time }}–{{ unit.end_time }}</a><br>
+                    <span class="small">{{ unit.group.name }} · {{ unit.location }} · {{ unit.coach_names }}</span>
+                </li>
+            {% empty %}
+                <li>Keine kommenden Einheiten.</li>
+            {% endfor %}
+        </ul>
+    </div>
+    <div class="card">
+        <h2>Coach-Ranking</h2>
+        <ol>
+            {% for entry in coach_ranking %}
+                <li>{{ entry.coaches__first_name }} {{ entry.coaches__last_name|default:entry.coaches__username }} – {{ entry.total }}</li>
+            {% empty %}
+                <li>Noch keine abgeschlossenen Einheiten.</li>
+            {% endfor %}
+        </ol>
+    </div>
+</div>
+{% endblock %}
