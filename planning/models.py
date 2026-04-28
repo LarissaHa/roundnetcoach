@@ -7,6 +7,7 @@ from django.db import models
 from django.template.defaultfilters import slugify
 from django.urls import reverse
 
+from exercises.models import Exercise
 from training_sessions.models import TrainingSession
 
 
@@ -107,6 +108,7 @@ class TrainingUnit(models.Model):
 
     title = models.CharField(max_length=200, blank=True)
     group = models.ForeignKey(TeamGroup, on_delete=models.PROTECT, related_name='training_units')
+    focus_theme = models.CharField('Thema', max_length=32, choices=Exercise.FocusTheme.choices, blank=True)
     date = models.DateField()
     start_time = models.TimeField()
     end_time = models.TimeField()
@@ -186,6 +188,13 @@ class TrainingUnit(models.Model):
     def coach_names(self):
         names = [str(coach) for coach in self.coaches.all()]
         return ', '.join(names) if names else 'Noch keine Coaches eingetragen'
+
+    @property
+    def has_assigned_coaches(self):
+        prefetched_coaches = getattr(self, '_prefetched_objects_cache', {}).get('coaches')
+        if prefetched_coaches is not None:
+            return len(prefetched_coaches) > 0
+        return self.coaches.exists()
 
     def get_absolute_url(self):
         return reverse('training-unit-detail', args=[self.pk])

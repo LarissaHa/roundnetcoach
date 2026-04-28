@@ -102,7 +102,7 @@ class TrainingUnitCreateView(LoginRequiredMixin, CreateView):
         return redirect(self.object.get_absolute_url())
 
 
-class TrainingUnitUpdateView(CreatorOrAdminRequiredMixin, UpdateView):
+class TrainingUnitUpdateView(LoginRequiredMixin, UpdateView):
     model = TrainingUnit
     form_class = TrainingUnitForm
     template_name = 'planning/training_unit_form.html'
@@ -183,16 +183,13 @@ class TrainingSeriesUpdateView(CreatorOrAdminRequiredMixin, UpdateView):
 
     def form_valid(self, form):
         self.object = form.save(self.request.user)
-        messages.success(self.request, 'Serie aktualisiert. Bereits erzeugte Einheiten bleiben unverändert.')
+        messages.success(self.request, 'Trainingsserie aktualisiert.')
         return redirect(self.object.get_absolute_url())
 
 
-class TrainingSeriesGenerateView(LoginRequiredMixin, View):
+class TrainingSeriesGenerateView(CreatorOrAdminRequiredMixin, View):
     def post(self, request, pk):
         series = get_object_or_404(TrainingSeries, pk=pk)
-        if not (request.user.is_admin or request.user == series.created_by):
-            messages.error(request, 'Nur Ersteller:in oder Admin dürfen die Serie erweitern.')
-            return redirect(series.get_absolute_url())
         created_count = generate_units_for_series(series, request.user)
-        messages.success(request, f'{created_count} zusätzliche Einheiten aus der Serie erzeugt.')
+        messages.success(request, f'{created_count} weitere Trainingseinheiten wurden erzeugt.')
         return redirect(series.get_absolute_url())

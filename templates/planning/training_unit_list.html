@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load querystring %}
 {% block title %}Trainingseinheiten{% endblock %}
 {% block content %}
 <div class="card">
@@ -38,6 +39,7 @@
                 <th>Datum</th>
                 <th>Zeit</th>
                 <th>Gruppe</th>
+                <th>Thema</th>
                 <th>Ort</th>
                 <th>Coaches</th>
                 <th>Status</th>
@@ -49,14 +51,16 @@
                 <td><a href="{% url 'training-unit-detail' unit.pk %}">{{ unit.date|date:'d.m.Y' }}</a></td>
                 <td>{{ unit.start_time }}–{{ unit.end_time }}</td>
                 <td>{{ unit.group.name }}</td>
+                <td>{{ unit.focus_theme|default:'–' }}</td>
                 <td>{{ unit.location }}</td>
                 <td>{{ unit.coach_names }}</td>
                 <td>{{ unit.get_status_display }}</td>
             </tr>
         {% empty %}
-            <tr><td colspan="6">Keine Einheiten gefunden.</td></tr>
+            <tr><td colspan="7">Keine Einheiten gefunden.</td></tr>
         {% endfor %}
         </tbody>
     </table>
 </div>
+{% include 'includes/pagination.html' with page_obj=page_obj page_param='page' %}
 {% endblock %}

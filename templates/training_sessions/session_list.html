@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load querystring %}
 {% block title %}Sessions{% endblock %}
 {% block content %}
 <div class="card">
@@ -36,4 +37,5 @@
         <div class="card">Keine Sessions gefunden.</div>
     {% endfor %}
 </div>
+{% include 'includes/pagination.html' with page_obj=page_obj page_param='page' %}
 {% endblock %}

@@ -1,0 +1,20 @@
+{% load querystring %}
+{% if page_obj and page_obj.paginator.num_pages > 1 %}
+    <nav class="pagination card" aria-label="Pagination" style="margin-top: 1rem;">
+        <div class="actions" style="justify-content: space-between; width:100%;">
+            <div class="actions">
+                {% if page_obj.has_previous %}
+                    <a class="button secondary" href="?{% query_transform request page_param 1 %}">« Erste</a>
+                    <a class="button secondary" href="?{% query_transform request page_param page_obj.previous_page_number %}">‹ Zurück</a>
+                {% endif %}
+            </div>
+            <span class="small">Seite {{ page_obj.number }} von {{ page_obj.paginator.num_pages }}</span>
+            <div class="actions">
+                {% if page_obj.has_next %}
+                    <a class="button secondary" href="?{% query_transform request page_param page_obj.next_page_number %}">Weiter ›</a>
+                    <a class="button secondary" href="?{% query_transform request page_param page_obj.paginator.num_pages %}">Letzte »</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+{% endif %}

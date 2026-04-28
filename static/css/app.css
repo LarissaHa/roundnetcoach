@@ -178,6 +178,19 @@ th, td {
   border-radius: 12px;
   border: 1px solid var(--border);
 }
+.pagination {
+  display: flex;
+  align-items: center;
+}
+.unit-card {
+  border-left-width: 5px;
+}
+.unit-card.has-coaches {
+  border-left-color: var(--success);
+}
+.unit-card.no-coaches {
+  border-left-color: var(--warning);
+}
 @media (max-width: 900px) {
   .grid-2, .grid-3, .grid-4, .hero, .form-row.two, .form-row.three, .form-row.four { grid-template-columns: 1fr; }
   .calendar { grid-template-columns: 1fr; }

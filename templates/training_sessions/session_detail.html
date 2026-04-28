@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load querystring %}
 {% block title %}{{ session.title }}{% endblock %}
 {% block content %}
 <div class="actions" style="margin-bottom: 1rem;">
@@ -44,9 +45,22 @@
         <div class="card">
             <h2>Übungen hinzufügen</h2>
             <form method="get" class="form-row three">
-                <div><label>Suche</label><input type="text" name="exercise_q" value="{{ request.GET.exercise_q }}"></div>
-                <div><label>Thema</label><input type="text" name="focus_theme" value="{{ request.GET.focus_theme }}"></div>
-                <div><label>Tag</label><input type="text" name="tag" value="{{ request.GET.tag }}"></div>
+                <div>
+                    <label for="{{ exercise_filter_form.q.id_for_label }}">{{ exercise_filter_form.q.label }}</label>
+                    {{ exercise_filter_form.q }}
+                </div>
+                <div>
+                    <label for="{{ exercise_filter_form.focus_theme.id_for_label }}">{{ exercise_filter_form.focus_theme.label }}</label>
+                    {{ exercise_filter_form.focus_theme }}
+                </div>
+                <div>
+                    <label for="{{ exercise_filter_form.tag.id_for_label }}">{{ exercise_filter_form.tag.label }}</label>
+                    {{ exercise_filter_form.tag }}
+                </div>
+                <div style="display:flex; align-items:end; gap:.5rem;">
+                    <button type="submit">Filtern</button>
+                    <a class="button secondary" href="{% url 'session-detail' session.pk %}">Zurücksetzen</a>
+                </div>
             </form>
             {% for exercise in available_exercises %}
                 <div style="padding: .75rem 0; border-bottom: 1px solid #dbe1ea;">
@@ -60,6 +74,7 @@
             {% empty %}
                 <p>Keine passenden Übungen gefunden.</p>
             {% endfor %}
+            {% include 'includes/pagination.html' with page_obj=available_exercises_page page_param='exercise_page' %}
         </div>
         <div class="card">
             <h2>Freien Programmpunkt hinzufügen</h2>

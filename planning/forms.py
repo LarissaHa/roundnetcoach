@@ -1,5 +1,3 @@
-from datetime import date, timedelta
-
 from django import forms
 from django.contrib.auth import get_user_model
 
@@ -23,6 +21,7 @@ class TrainingUnitForm(forms.ModelForm):
         fields = [
             'title',
             'group',
+            'focus_theme',
             'date',
             'start_time',
             'end_time',

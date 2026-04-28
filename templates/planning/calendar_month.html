@@ -26,9 +26,11 @@
                 <strong>{{ day.date|date:'D d.m.' }}</strong>
                 <div style="margin-top: .5rem; display:grid; gap:.5rem;">
                     {% for unit in day.units %}
-                        <a href="{% url 'training-unit-detail' unit.pk %}" class="card" style="padding:.6rem; display:block;">
+                        <a href="{% url 'training-unit-detail' unit.pk %}" class="card unit-card {% if unit.has_assigned_coaches %}has-coaches{% else %}no-coaches{% endif %}" style="padding:.6rem; display:block;">
                             <strong>{{ unit.start_time }} {{ unit.group.name }}</strong><br>
-                            <span class="small">{{ unit.location }} · {{ unit.get_status_display }}</span>
+                            <span class="small">{{ unit.location }} · {{ unit.get_status_display }}</span><br>
+                            {% if unit.focus_theme %}<span class="small">Thema: {{ unit.focus_theme }}</span><br>{% endif %}
+                            <span class="small">{% if unit.has_assigned_coaches %}Coach zugeordnet{% else %}Noch kein Coach{% endif %}</span>
                         </a>
                     {% empty %}
                         <span class="small">–</span>

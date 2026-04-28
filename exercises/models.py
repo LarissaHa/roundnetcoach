@@ -26,6 +26,15 @@ class Exercise(models.Model):
         FOUR = '4', '4'
         MORE = '5+', 'mehr als 4'
 
+    class FocusTheme(models.TextChoices):
+        REACTION_RECEIVE = 'Reaktion/Receive', 'Reaktion/Receive'
+        SETTING = 'Setting', 'Setting'
+        HITTING = 'Hitting', 'Hitting'
+        DEFENCE = 'Defence', 'Defence'
+        SERVE = 'Serve', 'Serve'
+        ATHLETICS = 'Athletik', 'Athletik'
+        BALL_CONTROL = 'Ballkontrolle', 'Ballkontrolle'
+
     title = models.CharField(max_length=200)
     material = models.TextField(blank=True)
     setup = models.TextField('Aufbau', blank=True)
@@ -33,7 +42,7 @@ class Exercise(models.Model):
     procedure = models.TextField('Ablauf', blank=True)
     duration_minutes = models.PositiveIntegerField('Dauer (Minuten)', default=10)
     category = models.CharField(max_length=20, choices=Category.choices)
-    focus_theme = models.CharField('Fokus / Thema', max_length=120)
+    focus_theme = models.CharField('Fokus / Thema', max_length=32, choices=FocusTheme.choices)
     difficulty = models.PositiveSmallIntegerField(choices=[(i, str(i)) for i in range(1, 5)], default=1)
     player_count = models.CharField('Spieleranzahl', max_length=10, choices=PlayerCount.choices)
     source = models.CharField('Quelle', max_length=255, blank=True)

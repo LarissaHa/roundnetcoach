@@ -23,7 +23,7 @@ class TrainingUnitTests(TestCase):
         self.exercise = Exercise.objects.create(
             title='Serve Warmup',
             category=Exercise.Category.WARMUP,
-            focus_theme='Aufschlag',
+            focus_theme=Exercise.FocusTheme.SERVE,
             difficulty=1,
             player_count=Exercise.PlayerCount.MORE,
             duration_minutes=10,
@@ -40,6 +40,7 @@ class TrainingUnitTests(TestCase):
         )
         self.unit = TrainingUnit.objects.create(
             group=self.group,
+            focus_theme=Exercise.FocusTheme.SERVE,
             date=date(2026, 4, 10),
             start_time=time(19, 0),
             end_time=time(21, 0),
@@ -49,10 +50,10 @@ class TrainingUnitTests(TestCase):
             created_by=self.creator,
         )
 
-    def test_only_creator_or_admin_can_edit_training_unit(self):
+    def test_all_coaches_can_edit_training_unit(self):
         self.client.login(username='other', password='secret123')
         response = self.client.get(reverse('training-unit-update', args=[self.unit.pk]))
-        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.status_code, 200)
 
         self.client.login(username='creator', password='secret123')
         response = self.client.get(reverse('training-unit-update', args=[self.unit.pk]))

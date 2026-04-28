@@ -13,7 +13,7 @@ class ExerciseViewTests(TestCase):
         self.exercise = Exercise.objects.create(
             title='Defense-Sprint',
             category=Exercise.Category.DRILL,
-            focus_theme='Defense',
+            focus_theme=Exercise.FocusTheme.DEFENCE,
             difficulty=2,
             player_count=Exercise.PlayerCount.MORE,
             duration_minutes=12,
@@ -38,7 +38,7 @@ class ExerciseViewTests(TestCase):
                 'procedure': '',
                 'duration_minutes': 15,
                 'category': Exercise.Category.DRILL,
-                'focus_theme': 'Defense',
+                'focus_theme': Exercise.FocusTheme.DEFENCE,
                 'difficulty': 2,
                 'player_count': Exercise.PlayerCount.MORE,
                 'source': '',

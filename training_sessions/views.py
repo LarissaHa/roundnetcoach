@@ -1,12 +1,13 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.paginator import Paginator
 from django.db.models import Max, Q
 from django.shortcuts import get_object_or_404, redirect
 from django.views import View
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from exercises.models import Exercise
-from .forms import FreeBlockForm, TrainingSessionForm, TrainingSessionItemUpdateForm
+from .forms import FreeBlockForm, SessionExerciseFilterForm, TrainingSessionForm, TrainingSessionItemUpdateForm
 from .models import TrainingSession, TrainingSessionItem
 
 
@@ -14,6 +15,7 @@ class SessionListView(LoginRequiredMixin, ListView):
     model = TrainingSession
     template_name = 'training_sessions/session_list.html'
     context_object_name = 'sessions'
+    paginate_by = 12
 
     def get_queryset(self):
         queryset = TrainingSession.objects.prefetch_related('items').select_related('created_by', 'updated_by')
@@ -34,16 +36,14 @@ class SessionDetailView(LoginRequiredMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         exercise_qs = Exercise.objects.filter(archived=False).prefetch_related('tags')
-        q = self.request.GET.get('exercise_q', '').strip()
-        focus = self.request.GET.get('focus_theme', '').strip()
-        tag = self.request.GET.get('tag', '').strip()
-        if q:
-            exercise_qs = exercise_qs.filter(Q(title__icontains=q) | Q(short_description__icontains=q))
-        if focus:
-            exercise_qs = exercise_qs.filter(focus_theme__icontains=focus)
-        if tag:
-            exercise_qs = exercise_qs.filter(tags__name__icontains=tag)
-        context['available_exercises'] = exercise_qs.distinct()[:25]
+        filter_form = SessionExerciseFilterForm(self.request.GET or None)
+        exercise_qs = filter_form.filter_queryset(exercise_qs)
+        paginator = Paginator(exercise_qs, 10)
+        page_number = self.request.GET.get('exercise_page') or 1
+        exercises_page = paginator.get_page(page_number)
+        context['exercise_filter_form'] = filter_form
+        context['available_exercises'] = exercises_page.object_list
+        context['available_exercises_page'] = exercises_page
         context['free_block_form'] = FreeBlockForm()
         return context
 
@@ -96,7 +96,7 @@ class AddExerciseToSessionView(LoginRequiredMixin, View):
         session.updated_by = request.user
         session.save(update_fields=['updated_by', 'updated_at'])
         messages.success(request, f'„{exercise.title}“ wurde zur Session hinzugefügt.')
-        return redirect('session-detail', pk=session.pk)
+        return redirect(request.META.get('HTTP_REFERER') or session.get_absolute_url())
 
 
 class AddFreeBlockToSessionView(LoginRequiredMixin, View):

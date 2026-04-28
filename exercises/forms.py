@@ -49,8 +49,12 @@ class ExerciseForm(forms.ModelForm):
 
 
 class ExerciseFilterForm(forms.Form):
-    q = forms.CharField(required=False, label='Suche')
-    focus_theme = forms.CharField(required=False, label='Thema')
+    q = forms.CharField(required=False, label='Titel / Suchbegriff')
+    focus_theme = forms.ChoiceField(
+        required=False,
+        label='Thema',
+        choices=[('', 'Alle Themen')] + list(Exercise.FocusTheme.choices),
+    )
     difficulty = forms.ChoiceField(required=False, label='Schwierigkeit', choices=[('', 'Alle')] + [(i, str(i)) for i in range(1, 5)])
     duration_max = forms.IntegerField(required=False, label='Max. Dauer (Minuten)', min_value=1)
     player_count = forms.ChoiceField(
@@ -58,14 +62,17 @@ class ExerciseFilterForm(forms.Form):
         label='Spieleranzahl',
         choices=[('', 'Alle')] + list(Exercise.PlayerCount.choices),
     )
-    tag = forms.CharField(required=False, label='Tag')
+    tag = forms.ModelChoiceField(
+        queryset=Tag.objects.order_by('name'),
+        required=False,
+        empty_label='Alle Tags',
+        label='Tag',
+    )
     show_archived = forms.BooleanField(required=False, label='Archivierte anzeigen')
 
     def filter_queryset(self, queryset):
         data = self.cleaned_data
-        if data.get('show_archived'):
-            queryset = queryset
-        else:
+        if not data.get('show_archived'):
             queryset = queryset.filter(archived=False)
         if data.get('q'):
             q = data['q']
@@ -73,11 +80,10 @@ class ExerciseFilterForm(forms.Form):
                 Q(title__icontains=q)
                 | Q(short_description__icontains=q)
                 | Q(procedure__icontains=q)
-                | Q(focus_theme__icontains=q)
                 | Q(tags__name__icontains=q)
             )
         if data.get('focus_theme'):
-            queryset = queryset.filter(focus_theme__icontains=data['focus_theme'])
+            queryset = queryset.filter(focus_theme=data['focus_theme'])
         if data.get('difficulty'):
             queryset = queryset.filter(difficulty=data['difficulty'])
         if data.get('duration_max'):
@@ -85,5 +91,5 @@ class ExerciseFilterForm(forms.Form):
         if data.get('player_count'):
             queryset = queryset.filter(player_count=data['player_count'])
         if data.get('tag'):
-            queryset = queryset.filter(tags__name__icontains=data['tag'])
+            queryset = queryset.filter(tags=data['tag'])
         return queryset.distinct()
