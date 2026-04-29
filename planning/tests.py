@@ -22,6 +22,11 @@ class TrainingUnitTests(TestCase):
         )
         self.exercise = Exercise.objects.create(
             title='Serve Warmup',
+            material='2 Bälle, 4 Hütchen',
+            setup='Zwei Reihen gegenüber vom Netz aufbauen.',
+            short_description='Schnelles Anwärmen für Annahme und Reaktion.',
+            procedure='Ball einwerfen, nach dem ersten Kontakt direkt rotieren.',
+            notes='Auf tiefe Position und aktive Füße achten.',
             category=Exercise.Category.WARMUP,
             focus_theme=Exercise.FocusTheme.SERVE,
             difficulty=1,
@@ -37,6 +42,7 @@ class TrainingUnitTests(TestCase):
             item_type=TrainingSessionItem.ItemType.EXERCISE,
             exercise=self.exercise,
             planned_duration_minutes=10,
+            notes='Erst locker, dann wettkampfnah steigern.',
         )
         self.unit = TrainingUnit.objects.create(
             group=self.group,
@@ -80,3 +86,26 @@ class TrainingUnitTests(TestCase):
         self.assertIsNotNone(self.unit.session_snapshot)
         self.assertEqual(self.unit.session_snapshot['title'], 'Session A')
         self.assertEqual(len(self.unit.session_snapshot['items']), 1)
+        exercise_snapshot = self.unit.session_snapshot['items'][0]['exercise_snapshot']
+        self.assertEqual(exercise_snapshot['material'], '2 Bälle, 4 Hütchen')
+        self.assertEqual(exercise_snapshot['procedure'], 'Ball einwerfen, nach dem ersten Kontakt direkt rotieren.')
+
+    def test_training_unit_detail_shows_exercise_details_for_linked_session(self):
+        self.client.login(username='creator', password='secret123')
+        response = self.client.get(reverse('training-unit-detail', args=[self.unit.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '2 Bälle, 4 Hütchen')
+        self.assertContains(response, 'Zwei Reihen gegenüber vom Netz aufbauen.')
+        self.assertContains(response, 'Ball einwerfen, nach dem ersten Kontakt direkt rotieren.')
+        self.assertContains(response, 'Auf tiefe Position und aktive Füße achten.')
+        self.assertContains(response, reverse('exercise-detail', args=[self.exercise.pk]))
+
+    def test_training_unit_detail_uses_snapshot_details_when_completed(self):
+        self.unit.status = TrainingUnit.Status.COMPLETED
+        self.unit.save()
+        self.client.login(username='creator', password='secret123')
+        response = self.client.get(reverse('training-unit-detail', args=[self.unit.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Gespeicherter Session-Snapshot')
+        self.assertContains(response, '2 Bälle, 4 Hütchen')
+        self.assertContains(response, 'Erst locker, dann wettkampfnah steigern.')

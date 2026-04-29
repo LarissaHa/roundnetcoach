@@ -152,6 +152,27 @@ class TrainingUnit(models.Model):
             self.session_snapshot = self.build_session_snapshot()
         super().save(*args, **kwargs)
 
+    @staticmethod
+    def serialize_exercise_snapshot(exercise):
+        if not exercise:
+            return None
+        return {
+            'title': exercise.title,
+            'material': exercise.material,
+            'setup': exercise.setup,
+            'short_description': exercise.short_description,
+            'procedure': exercise.procedure,
+            'notes': exercise.notes,
+            'image_name': exercise.image.name if exercise.image else '',
+            'video_url': exercise.video_url,
+            'source': exercise.source,
+            'focus_theme': exercise.focus_theme,
+            'difficulty': exercise.difficulty,
+            'player_count_display': exercise.get_player_count_display(),
+            'duration_minutes': exercise.duration_minutes,
+            'category_display': exercise.get_category_display(),
+        }
+
     def build_session_snapshot(self):
         if not self.session:
             return None
@@ -169,6 +190,7 @@ class TrainingUnit(models.Model):
                     'planned_duration_minutes': item.planned_duration_minutes,
                     'notes': item.notes,
                     'exercise_id': item.exercise_id,
+                    'exercise_snapshot': self.serialize_exercise_snapshot(item.exercise),
                 }
                 for item in self.session.items.select_related('exercise').all()
             ],

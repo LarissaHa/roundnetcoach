@@ -9,6 +9,8 @@ from django.utils import timezone
 from django.views import View
 from django.views.generic import CreateView, DetailView, ListView, TemplateView, UpdateView
 
+from exercises.models import Exercise
+
 from core.mixins import CreatorOrAdminRequiredMixin
 
 from .forms import CalendarFilterForm, TrainingSeriesForm, TrainingUnitForm
@@ -84,6 +86,67 @@ class TrainingUnitDetailView(LoginRequiredMixin, DetailView):
     model = TrainingUnit
     template_name = 'planning/training_unit_detail.html'
     context_object_name = 'training_unit'
+
+    def get_queryset(self):
+        return TrainingUnit.objects.select_related('group', 'season', 'session', 'created_by').prefetch_related(
+            'coaches',
+            'session__items__exercise',
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(self._get_session_display_context(self.object))
+        return context
+
+    def _get_session_display_context(self, training_unit):
+        if training_unit.status == TrainingUnit.Status.COMPLETED and training_unit.session_snapshot:
+            return {
+                'session_section_title': 'Gespeicherter Session-Snapshot',
+                'session_items': self._build_snapshot_items(training_unit.session_snapshot),
+            }
+        if training_unit.session:
+            return {
+                'session_section_title': 'Aktuelle Session-Bausteine',
+                'session_items': self._build_live_items(training_unit.session.items.all()),
+            }
+        return {'session_section_title': 'Session', 'session_items': []}
+
+    def _build_live_items(self, items):
+        return [
+            {
+                'order': item.order,
+                'item_type': item.item_type,
+                'title': item.display_title,
+                'description': item.description,
+                'planned_duration_minutes': item.planned_duration_minutes,
+                'notes': item.notes,
+                'exercise': item.exercise,
+                'exercise_data': TrainingUnit.serialize_exercise_snapshot(item.exercise),
+            }
+            for item in items
+        ]
+
+    def _build_snapshot_items(self, session_snapshot):
+        raw_items = session_snapshot.get('items', [])
+        exercise_ids = [item['exercise_id'] for item in raw_items if item.get('exercise_id')]
+        exercise_map = Exercise.objects.in_bulk(exercise_ids) if exercise_ids else {}
+        normalized_items = []
+        for item in raw_items:
+            exercise = exercise_map.get(item.get('exercise_id'))
+            exercise_data = item.get('exercise_snapshot') or TrainingUnit.serialize_exercise_snapshot(exercise)
+            normalized_items.append(
+                {
+                    'order': item.get('order'),
+                    'item_type': item.get('item_type'),
+                    'title': item.get('title') or (exercise.title if exercise else ''),
+                    'description': item.get('description', ''),
+                    'planned_duration_minutes': item.get('planned_duration_minutes'),
+                    'notes': item.get('notes', ''),
+                    'exercise': exercise,
+                    'exercise_data': exercise_data,
+                }
+            )
+        return normalized_items
 
 
 class TrainingUnitCreateView(LoginRequiredMixin, CreateView):

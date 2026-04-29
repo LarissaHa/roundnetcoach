@@ -191,6 +191,18 @@ th, td {
 .unit-card.no-coaches {
   border-left-color: var(--warning);
 }
+.training-plan-item {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  background: #fbfcfe;
+}
+.training-plan-content h4 {
+  margin-bottom: 0.35rem;
+}
+.training-plan-content p {
+  margin-top: 0;
+}
 @media (max-width: 900px) {
   .grid-2, .grid-3, .grid-4, .hero, .form-row.two, .form-row.three, .form-row.four { grid-template-columns: 1fr; }
   .calendar { grid-template-columns: 1fr; }

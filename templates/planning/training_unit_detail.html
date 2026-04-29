@@ -36,26 +36,85 @@
         <h2>Session</h2>
         {% if training_unit.session %}
             <p><a href="{% url 'session-detail' training_unit.session.pk %}">{{ training_unit.session.title }}</a></p>
+            {% if training_unit.session.goal %}<p>{{ training_unit.session.goal|linebreaksbr }}</p>{% endif %}
+        {% elif training_unit.session_snapshot %}
+            <p>{{ training_unit.session_snapshot.title }}</p>
+            {% if training_unit.session_snapshot.goal %}<p>{{ training_unit.session_snapshot.goal|linebreaksbr }}</p>{% endif %}
         {% else %}
             <p>Keine Session verknüpft.</p>
         {% endif %}
         {% if training_unit.status == 'completed' and training_unit.session_snapshot %}
-            <h3>Gespeicherter Session-Snapshot</h3>
-            <ol>
-                {% for item in training_unit.session_snapshot.items %}
-                    <li>{{ item.title }} · {{ item.planned_duration_minutes }} min</li>
-                {% endfor %}
-            </ol>
-        {% elif training_unit.session %}
-            <h3>Aktuelle Session-Bausteine</h3>
-            <ol>
-                {% for item in training_unit.session.items.all %}
-                    <li>{{ item.display_title }} · {{ item.planned_duration_minutes }} min</li>
-                {% empty %}
-                    <li>Keine Bausteine vorhanden.</li>
-                {% endfor %}
-            </ol>
+            <p class="small">Es wird der gespeicherte Stand der Session zum Zeitpunkt der Durchführung angezeigt.</p>
         {% endif %}
     </div>
+</div>
+
+<div class="card" style="margin-top: 1rem;">
+    <h2>{{ session_section_title }}</h2>
+    {% if session_items %}
+        <div class="grid" style="margin-top: 1rem;">
+            {% for item in session_items %}
+                <div class="training-plan-item">
+                    <div class="actions" style="justify-content: space-between; align-items: flex-start; margin-bottom: .75rem;">
+                        <div>
+                            <h3 style="margin: 0;">{{ forloop.counter }}. {{ item.title }}</h3>
+                            {% if item.item_type == 'exercise' and item.exercise_data %}
+                                <p class="small" style="margin: .35rem 0 0 0;">{{ item.exercise_data.category_display }} · {{ item.exercise_data.focus_theme }} · Schwierigkeit {{ item.exercise_data.difficulty }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="tags">
+                            {% if item.planned_duration_minutes %}<span class="badge">{{ item.planned_duration_minutes }} min</span>{% endif %}
+                            {% if item.item_type == 'exercise' and item.exercise_data %}<span class="badge">{{ item.exercise_data.player_count_display }}</span>{% endif %}
+                        </div>
+                    </div>
+
+                    {% if item.item_type == 'exercise' and item.exercise_data %}
+                        <div class="grid grid-2 training-plan-content">
+                            <div>
+                                {% if item.exercise %}
+                                    <p><a href="{% url 'exercise-detail' item.exercise.pk %}">Zur Übungs-Detailseite</a></p>
+                                {% endif %}
+                                {% if item.exercise_data.short_description %}
+                                    <h4>Kurzbeschreibung</h4>
+                                    <p>{{ item.exercise_data.short_description|linebreaksbr }}</p>
+                                {% endif %}
+                                <h4>Material</h4>
+                                <p>{{ item.exercise_data.material|linebreaksbr|default:'–' }}</p>
+                                <h4>Aufbau</h4>
+                                <p>{{ item.exercise_data.setup|linebreaksbr|default:'–' }}</p>
+                            </div>
+                            <div>
+                                <h4>Ablauf</h4>
+                                <p>{{ item.exercise_data.procedure|linebreaksbr|default:'–' }}</p>
+                                <h4>Notizen</h4>
+                                <p>{{ item.exercise_data.notes|linebreaksbr|default:'–' }}</p>
+                                {% if item.notes %}
+                                    <h4>Session-Notiz</h4>
+                                    <p>{{ item.notes|linebreaksbr }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if item.exercise_data.image_name %}
+                            <div style="margin-top: 1rem;">
+                                <h4>Bild</h4>
+                                <img class="image-preview" src="{% url 'protected-media' item.exercise_data.image_name %}" alt="{{ item.title }}">
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        {% if item.description %}
+                            <h4>Beschreibung</h4>
+                            <p>{{ item.description|linebreaksbr }}</p>
+                        {% endif %}
+                        {% if item.notes %}
+                            <h4>Notizen</h4>
+                            <p>{{ item.notes|linebreaksbr }}</p>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>Keine Bausteine vorhanden.</p>
+    {% endif %}
 </div>
 {% endblock %}
