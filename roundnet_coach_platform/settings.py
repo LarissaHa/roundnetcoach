@@ -19,7 +19,28 @@ INSTALLED_APPS = [
     'training_sessions',
     'planning',
     'reporting',
+    'rest_framework',
+    'rest_framework.authtoken',
+    'mcp_server',
 ]
+
+DJANGO_MCP_GLOBAL_SERVER_CONFIG = {
+    "name": "Roundnet Coach",
+    "instructions": (
+        "Use existing exercise IDs from the shared catalog. "
+        "Only create a training session when the user "
+        "explicitly asks to save it."
+    ),
+    "stateless": True,
+}
+
+DJANGO_MCP_AUTHENTICATION_CLASSES = [
+    "core.mcp_security.MCPTokenAuthentication",
+]
+
+ROUNDNET_MCP_ALLOWED_ORIGINS = []
+
+DJANGO_MCP_GET_SERVER_INSTRUCTIONS_TOOL = False
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
