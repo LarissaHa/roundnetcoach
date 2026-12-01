@@ -2,6 +2,10 @@ from django.db.models import Q
 from mcp_server import MCPToolset
 from pydantic import Field
 from typing import Annotated, Literal
+from django.db import transaction
+from .forms import ExerciseForm
+from .models import ExerciseChangeLog
+from .views import build_change_set
 
 from core.mcp_security import require_coach
 from .models import Exercise
@@ -78,3 +82,80 @@ class ExerciseTools(MCPToolset):
             'video_url': exercise.video_url,
             'url': self.request.build_absolute_uri(exercise.get_absolute_url()),
         }
+
+    def create_exercise(
+        self,
+        title: Annotated[str, Field(min_length=1, max_length=200)],
+        category: Category,
+        focus_theme: Focus,
+        player_count: PlayerCount,
+        short_description: str = "",
+        procedure: str = "",
+        material: str = "",
+        setup: str = "",
+        duration_minutes: Annotated[int, Field(ge=1)] = 10,
+        difficulty: Annotated[int, Field(ge=1, le=4)] = 1,
+        notes: str = "",
+        source: str = "",
+        video_url: str = "",
+        tags: list[str] | None = None,
+    ) -> dict:
+        """
+        Create a new Roundnet exercise in the shared catalog.
+
+        Only call this tool when the user explicitly asks
+        to save a new exercise. Search the existing catalog
+        first to avoid duplicates.
+
+        Use clear instructions describing setup, execution
+        and coaching cues. Do not invent sources or video URLs.
+
+        player_count describes the number of players
+        per exercise group, not total training attendance.
+        """
+
+        user = require_coach(self.request)
+
+        tag_names = list(dict.fromkeys(
+            tag.strip() for tag in (tags or []) if tag.strip()
+        ))
+
+        if any(len(tag) > 50 or "," in tag for tag in tag_names):
+            raise ValueError(
+                "Tags must be at most 50 characters "
+                "and must not contain commas."
+            )
+
+        if duration_minutes < 1:
+            raise ValueError("Duration must be positive.")
+
+        form = ExerciseForm(data={
+            "title": title,
+            "category": category,
+            "focus_theme": focus_theme,
+            "player_count": player_count,
+            "short_description": short_description,
+            "procedure": procedure,
+            "material": material,
+            "setup": setup,
+            "duration_minutes": duration_minutes,
+            "difficulty": difficulty,
+            "notes": notes,
+            "source": source,
+            "video_url": video_url,
+            "tags_text": ", ".join(tag_names),
+        })
+
+        if not form.is_valid():
+            raise ValueError(form.errors.as_json())
+
+        with transaction.atomic():
+            exercise = form.save(user=user)
+
+            ExerciseChangeLog.objects.create(
+                exercise=exercise,
+                changed_by=user,
+                changes=build_change_set(None, exercise),
+            )
+
+            return self.get_exercise(exercise.pk)

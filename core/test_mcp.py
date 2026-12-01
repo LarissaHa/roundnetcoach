@@ -108,6 +108,13 @@ class EndpointTests(TransactionTestCase):
         self.assertEqual({t['name'] for t in tools}, {
             'search_exercises', 'get_exercise', 'create_session', 'get_session',
         })
+        self.assertEqual({t["name"] for t in tools}, {
+            "search_exercises",
+            "get_exercise",
+            "create_exercise",
+            "create_session",
+            "get_session",
+        })
 
     def test_create_over_mcp(self):
         exercise = create_exercise()
@@ -120,3 +127,35 @@ class EndpointTests(TransactionTestCase):
         session = TrainingSession.objects.get(title='MCP test')
         self.assertEqual(session.created_by, self.user)
         self.assertEqual(session.total_duration, 15)
+
+    def test_create_exercise_over_mcp(self):
+        response = self.rpc("tools/call", {
+            "name": "create_exercise",
+            "arguments": {
+                "title": "New Defence Drill",
+                "category": "drill",
+                "focus_theme": "Defence",
+                "player_count": "3",
+                "difficulty": 3,
+                "duration_minutes": 15,
+                "tags": ["Defence", "Footwork"],
+            },
+        })
+
+        self.assertEqual(
+            response.status_code, 200, response.content
+        )
+
+        result = response.json()["result"]
+        self.assertFalse(result.get("isError", False), result)
+
+        exercise = Exercise.objects.get(
+            title="New Defence Drill"
+        )
+
+        self.assertEqual(exercise.created_by, self.user)
+        self.assertEqual(exercise.updated_by, self.user)
+        self.assertEqual(exercise.duration_minutes, 15)
+        self.assertEqual(exercise.tags.count(), 2)
+        self.assertEqual(exercise.change_logs.count(), 1)
+        self.assertFalse(exercise.archived)
